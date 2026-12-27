@@ -75,7 +75,10 @@ $app->post('/urls', static function (
 
 $app->get('/urls', static function (ServerRequestInterface $request, ResponseInterface $response) use ($view) {
     $urls = connectToDatabase()->query(
-        'SELECT id, name, CAST(created_at AS date) AS created_date FROM urls ORDER BY created_at DESC, id DESC'
+        'SELECT urls.id, urls.name, CAST(urls.created_at AS date) AS created_date,
+                (SELECT CAST(MAX(created_at) AS date) FROM url_checks WHERE url_id = urls.id) AS last_check_date
+         FROM urls
+         ORDER BY urls.created_at DESC, urls.id DESC'
     )->fetchAll();
 
     return $view->render($response, 'urls.php', ['urls' => $urls]);
@@ -91,7 +94,8 @@ $app->get('/urls/{id:[0-9]+}', static function (
         throw new HttpNotFoundException($request);
     }
 
-    $query = connectToDatabase()->prepare('SELECT id, name, created_at FROM urls WHERE id = ?');
+    $pdo = connectToDatabase();
+    $query = $pdo->prepare('SELECT id, name, created_at FROM urls WHERE id = ?');
     $query->execute([$id]);
     $url = $query->fetch();
 
@@ -99,8 +103,34 @@ $app->get('/urls/{id:[0-9]+}', static function (
         throw new HttpNotFoundException($request);
     }
 
-    return $view->render($response, 'url.php', ['url' => $url]);
+    $checks = $pdo->prepare(
+        'SELECT id, CAST(created_at AS date) AS created_date
+         FROM url_checks WHERE url_id = ? ORDER BY created_at DESC, id DESC'
+    );
+    $checks->execute([$id]);
+
+    return $view->render($response, 'url.php', ['url' => $url, 'checks' => $checks->fetchAll()]);
 })->setName('urls.show');
+
+$app->post('/urls/{url_id:[0-9]+}/checks', static function (
+    ServerRequestInterface $request,
+    ResponseInterface $response,
+    array $args
+) use ($routes) {
+    $id = filter_var($args['url_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        throw new HttpNotFoundException($request);
+    }
+
+    $insert = connectToDatabase()->prepare('INSERT INTO url_checks (url_id) SELECT id FROM urls WHERE id = ?');
+    $insert->execute([$id]);
+    if ($insert->rowCount() === 0) {
+        throw new HttpNotFoundException($request);
+    }
+
+    $_SESSION['flashMessages'][] = 'Страница успешно проверена';
+    return $response->withHeader('Location', $routes->urlFor('urls.show', ['id' => $id]))->withStatus(303);
+})->setName('checks.store');
 
 $app->addBodyParsingMiddleware();
 $app->addErrorMiddleware(false, true, true);

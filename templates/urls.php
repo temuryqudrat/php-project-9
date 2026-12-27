@@ -1,7 +1,7 @@
 <?php
 
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
-/** @var list<array{id: int, name: string, created_date: string}> $urls */
+/** @var list<array{id: int, name: string, created_date: string, last_check_date: ?string}> $urls */
 
 ?>
 <h1 class="mb-3 text-4xl">Сайты</h1>
@@ -13,6 +13,7 @@
                 <th scope="col">ID</th>
                 <th scope="col">Имя</th>
                 <th scope="col">Дата создания</th>
+                <th scope="col">Последняя проверка</th>
             </tr>
         </thead>
         <tbody>
@@ -26,6 +27,7 @@
                         </a>
                     </td>
                     <td><?= $url['created_date'] ?></td>
+                    <td><?= $url['last_check_date'] ?? '' ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
