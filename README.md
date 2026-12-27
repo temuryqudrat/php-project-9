@@ -7,6 +7,8 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/php
 Как это должно работать: https://files.hexlet.app/a/tefi04
 
+[Открыть приложение на Render](https://php-project-9-7qsb.onrender.com/)
+
 ## Стек
 
 - PHP 8.3+ и Slim 4
