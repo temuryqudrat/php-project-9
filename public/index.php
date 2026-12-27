@@ -139,7 +139,6 @@ $app->post('/urls/{url_id:[0-9]+}/checks', static function (
 
     $redirect = $response->withHeader('Location', $routes->urlFor('urls.show', ['id' => $id]))->withStatus(303);
     $client = new Client([
-        'http_errors' => false,
         'connect_timeout' => 3,
         'timeout' => 10,
     ]);
