@@ -6,7 +6,8 @@
     "require": {
         "php": ">=8.3",
         "slim/psr7": "^1.7",
-        "slim/slim": "^4.15"
+        "slim/slim": "^4.15",
+        "slim/php-view": "^3.4"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0"

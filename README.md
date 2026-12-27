@@ -11,6 +11,7 @@
 
 - PHP 8.3+ и Slim 4
 - Composer 2 и GNU Make
+- Node.js 22 и npm для сборки Tailwind CSS
 
 ## Установка
 
