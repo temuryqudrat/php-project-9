@@ -10,7 +10,11 @@
         "slim/psr7": "^1.7",
         "slim/slim": "^4.15",
         "slim/php-view": "^3.4",
-        "guzzlehttp/guzzle": "^7.0"
+        "guzzlehttp/guzzle": "^7.0",
+        "symfony/dom-crawler": "^7.4",
+        "symfony/css-selector": "^7.4",
+        "ext-dom": "*",
+        "ext-mbstring": "*"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0"

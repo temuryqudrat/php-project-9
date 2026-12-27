@@ -9,6 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Factory\AppFactory;
 use Slim\Views\PhpRenderer;
+use Symfony\Component\DomCrawler\Crawler;
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../src/database.php';
@@ -110,7 +111,7 @@ $app->get('/urls/{id:[0-9]+}', static function (
     }
 
     $checks = $pdo->prepare(
-        'SELECT id, status_code, CAST(created_at AS date) AS created_date
+        'SELECT id, status_code, h1, title, description, CAST(created_at AS date) AS created_date
          FROM url_checks WHERE url_id = ? ORDER BY created_at DESC, id DESC'
     );
     $checks->execute([$id]);
@@ -144,7 +145,7 @@ $app->post('/urls/{url_id:[0-9]+}/checks', static function (
     ]);
 
     try {
-        $statusCode = $client->request('GET', $name)->getStatusCode();
+        $page = $client->request('GET', $name);
     } catch (TransferException) {
         $_SESSION['flashMessages'][] = [
             'message' => 'Произошла ошибка при проверке, не удалось подключиться',
@@ -153,8 +154,22 @@ $app->post('/urls/{url_id:[0-9]+}/checks', static function (
         return $redirect;
     }
 
-    $insert = $pdo->prepare('INSERT INTO url_checks (url_id, status_code) VALUES (?, ?)');
-    $insert->execute([$id, $statusCode]);
+    $crawler = new Crawler();
+    $crawler->addContent((string) $page->getBody(), $page->getHeaderLine('Content-Type') ?: 'text/html');
+    $h1 = $crawler->filter('h1');
+    $title = $crawler->filter('title');
+    $description = $crawler->filter('meta[name="description"][content]');
+
+    $insert = $pdo->prepare(
+        'INSERT INTO url_checks (url_id, status_code, h1, title, description) VALUES (?, ?, ?, ?, ?)'
+    );
+    $insert->execute([
+        $id,
+        $page->getStatusCode(),
+        $h1->count() > 0 ? $h1->text() : null,
+        $title->count() > 0 ? $title->text() : null,
+        $description->count() > 0 ? $description->attr('content') : null,
+    ]);
 
     $_SESSION['flashMessages'][] = ['message' => 'Страница успешно проверена', 'type' => 'success'];
     return $redirect;

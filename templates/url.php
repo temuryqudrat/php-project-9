@@ -2,7 +2,10 @@
 
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
 /** @var array{id: int, name: string, created_at: string} $url */
-/** @var list<array{id: int, status_code: ?int, created_date: string}> $checks */
+/** @var list<array{
+ *     id: int, status_code: ?int, h1: ?string, title: ?string, description: ?string, created_date: string
+ * }> $checks
+ */
 $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ?>
@@ -36,6 +39,9 @@ $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         <tr>
             <th scope="col">ID</th>
             <th scope="col">Код ответа</th>
+            <th scope="col">h1</th>
+            <th scope="col">title</th>
+            <th scope="col">description</th>
             <th scope="col">Дата создания</th>
         </tr>
     </thead>
@@ -44,6 +50,16 @@ $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             <tr>
                 <td><?= $check['id'] ?></td>
                 <td><?= $check['status_code'] ?? '' ?></td>
+                <?php foreach (['h1', 'title', 'description'] as $field) : ?>
+                    <?php
+                    $value = $check[$field] ?? '';
+                    $suffix = '....';
+                    if (mb_strlen($value, 'UTF-8') > 200) {
+                        $value = mb_substr($value, 0, 200 - strlen($suffix), 'UTF-8') . $suffix;
+                    }
+                    ?>
+                    <td class="break-all"><?= htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
+                <?php endforeach; ?>
                 <td><?= $check['created_date'] ?></td>
             </tr>
         <?php endforeach; ?>
