@@ -1,3 +1,9 @@
+<?php
+
+/** @var \Slim\Interfaces\RouteParserInterface $routes */
+/** @var string $content */
+
+?>
 <!doctype html>
 <html lang="ru">
 <head>
@@ -8,9 +14,9 @@
 </head>
 <body class="flex min-h-screen flex-col bg-white text-zinc-800">
     <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 bg-zinc-900 px-4 py-3.5 text-white">
-        <a class="text-xl" href="/">Анализатор страниц</a>
-        <a class="text-zinc-300 hover:text-white" href="/">Главная</a>
-        <a class="text-zinc-300 hover:text-white" href="/urls">Сайты</a>
+        <a class="text-xl" href="<?= $routes->urlFor('home') ?>">Анализатор страниц</a>
+        <a class="text-zinc-300 hover:text-white" href="<?= $routes->urlFor('home') ?>">Главная</a>
+        <a class="text-zinc-300 hover:text-white" href="<?= $routes->urlFor('urls.index') ?>">Сайты</a>
     </nav>
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-4">
         <?php foreach ($flashMessages ?? [] as $message) : ?>
