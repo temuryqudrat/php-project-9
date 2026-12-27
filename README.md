@@ -9,20 +9,30 @@
 
 ## Стек
 
-- PHP
+- PHP 8.3+ и Slim 4
+- Composer 2 и GNU Make
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/temuryqudrat/php-project-9.git
 cd php-project-9
+make setup
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+make start
+```
+
+Откройте [http://localhost:8000](http://localhost:8000). Для другого порта запустите `make start PORT=8080`.
+
+## Проверка стиля
+
+```bash
+make lint
+```
 
 ---
 

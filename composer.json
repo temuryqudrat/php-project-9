@@ -1,0 +1,14 @@
+{
+    "name": "hexlet/code",
+    "description": "Page Analyzer, a Hexlet PHP project",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3",
+        "slim/psr7": "^1.7",
+        "slim/slim": "^4.15"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^4.0"
+    }
+}

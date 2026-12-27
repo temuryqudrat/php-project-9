@@ -1,0 +1,16 @@
+PORT ?= 8000
+
+.PHONY: setup install build start lint
+
+setup: install
+
+install:
+	composer install
+
+build: install
+
+start:
+	PHP_CLI_SERVER_WORKERS=5 php -S 0.0.0.0:$(PORT) -t public
+
+lint:
+	vendor/bin/phpcs --standard=PSR12 public
