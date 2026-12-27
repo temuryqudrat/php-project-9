@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\TransferException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Slim\Exception\HttpNotFoundException;
@@ -69,15 +71,19 @@ $app->post('/urls', static function (
         $message = 'Страница уже существует';
     }
 
-    $_SESSION['flashMessages'][] = $message;
+    $_SESSION['flashMessages'][] = ['message' => $message, 'type' => 'success'];
     return $response->withHeader('Location', $routes->urlFor('urls.show', ['id' => $id]))->withStatus(303);
 })->setName('urls.store');
 
 $app->get('/urls', static function (ServerRequestInterface $request, ResponseInterface $response) use ($view) {
     $urls = connectToDatabase()->query(
         'SELECT urls.id, urls.name, CAST(urls.created_at AS date) AS created_date,
-                (SELECT CAST(MAX(created_at) AS date) FROM url_checks WHERE url_id = urls.id) AS last_check_date
+                CAST(last_check.created_at AS date) AS last_check_date, last_check.status_code
          FROM urls
+         LEFT JOIN LATERAL (
+             SELECT created_at, status_code FROM url_checks WHERE url_id = urls.id
+             ORDER BY created_at DESC, id DESC LIMIT 1
+         ) AS last_check ON true
          ORDER BY urls.created_at DESC, urls.id DESC'
     )->fetchAll();
 
@@ -104,7 +110,7 @@ $app->get('/urls/{id:[0-9]+}', static function (
     }
 
     $checks = $pdo->prepare(
-        'SELECT id, CAST(created_at AS date) AS created_date
+        'SELECT id, status_code, CAST(created_at AS date) AS created_date
          FROM url_checks WHERE url_id = ? ORDER BY created_at DESC, id DESC'
     );
     $checks->execute([$id]);
@@ -122,14 +128,36 @@ $app->post('/urls/{url_id:[0-9]+}/checks', static function (
         throw new HttpNotFoundException($request);
     }
 
-    $insert = connectToDatabase()->prepare('INSERT INTO url_checks (url_id) SELECT id FROM urls WHERE id = ?');
-    $insert->execute([$id]);
-    if ($insert->rowCount() === 0) {
+    $pdo = connectToDatabase();
+    $query = $pdo->prepare('SELECT name FROM urls WHERE id = ?');
+    $query->execute([$id]);
+    $name = $query->fetchColumn();
+    if ($name === false) {
         throw new HttpNotFoundException($request);
     }
 
-    $_SESSION['flashMessages'][] = 'Страница успешно проверена';
-    return $response->withHeader('Location', $routes->urlFor('urls.show', ['id' => $id]))->withStatus(303);
+    $redirect = $response->withHeader('Location', $routes->urlFor('urls.show', ['id' => $id]))->withStatus(303);
+    $client = new Client([
+        'http_errors' => false,
+        'connect_timeout' => 3,
+        'timeout' => 10,
+    ]);
+
+    try {
+        $statusCode = $client->request('GET', $name)->getStatusCode();
+    } catch (TransferException) {
+        $_SESSION['flashMessages'][] = [
+            'message' => 'Произошла ошибка при проверке, не удалось подключиться',
+            'type' => 'error',
+        ];
+        return $redirect;
+    }
+
+    $insert = $pdo->prepare('INSERT INTO url_checks (url_id, status_code) VALUES (?, ?)');
+    $insert->execute([$id, $statusCode]);
+
+    $_SESSION['flashMessages'][] = ['message' => 'Страница успешно проверена', 'type' => 'success'];
+    return $redirect;
 })->setName('checks.store');
 
 $app->addBodyParsingMiddleware();

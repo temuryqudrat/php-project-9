@@ -19,8 +19,14 @@
         <a class="text-zinc-300 hover:text-white" href="<?= $routes->urlFor('urls.index') ?>">Сайты</a>
     </nav>
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-4">
-        <?php foreach ($flashMessages ?? [] as $message) : ?>
-            <div role="alert" class="mb-4 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-blue-900">
+        <?php foreach ($flashMessages ?? [] as $flash) : ?>
+            <?php
+            $message = is_string($flash) ? $flash : $flash['message'];
+            $colors = ($flash['type'] ?? '') === 'error'
+                ? 'border-red-200 bg-red-50 text-red-900'
+                : 'border-green-200 bg-green-50 text-green-900';
+            ?>
+            <div role="alert" class="mb-4 rounded-md border px-4 py-3 <?= $colors ?>">
                 <?= htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
             </div>
         <?php endforeach; ?>

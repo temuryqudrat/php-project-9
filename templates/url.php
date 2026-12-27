@@ -2,7 +2,7 @@
 
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
 /** @var array{id: int, name: string, created_at: string} $url */
-/** @var list<array{id: int, created_date: string}> $checks */
+/** @var list<array{id: int, status_code: ?int, created_date: string}> $checks */
 $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ?>
@@ -35,6 +35,7 @@ $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     <thead>
         <tr>
             <th scope="col">ID</th>
+            <th scope="col">Код ответа</th>
             <th scope="col">Дата создания</th>
         </tr>
     </thead>
@@ -42,6 +43,7 @@ $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         <?php foreach ($checks as $check) : ?>
             <tr>
                 <td><?= $check['id'] ?></td>
+                <td><?= $check['status_code'] ?? '' ?></td>
                 <td><?= $check['created_date'] ?></td>
             </tr>
         <?php endforeach; ?>
