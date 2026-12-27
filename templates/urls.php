@@ -1,7 +1,7 @@
 <?php
 
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
-/** @var list<array{id: int, name: string, created_date: string, last_check_date: ?string, status_code: ?int}> $urls */
+/** @var list<array{id: int, name: string, last_check_date: ?string, status_code: ?int}> $urls */
 
 ?>
 <h1 class="mb-3 text-4xl">Сайты</h1>
@@ -12,7 +12,6 @@
             <tr>
                 <th scope="col">ID</th>
                 <th scope="col">Имя</th>
-                <th scope="col">Дата создания</th>
                 <th scope="col">Последняя проверка</th>
                 <th scope="col">Код ответа</th>
             </tr>
@@ -27,7 +26,6 @@
                             <?= htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                         </a>
                     </td>
-                    <td><?= $url['created_date'] ?></td>
                     <td><?= $url['last_check_date'] ?? '' ?></td>
                     <td><?= $url['status_code'] ?? '' ?></td>
                 </tr>

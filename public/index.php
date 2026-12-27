@@ -78,7 +78,7 @@ $app->post('/urls', static function (
 
 $app->get('/urls', static function (ServerRequestInterface $request, ResponseInterface $response) use ($view) {
     $urls = connectToDatabase()->query(
-        'SELECT urls.id, urls.name, CAST(urls.created_at AS date) AS created_date,
+        'SELECT urls.id, urls.name,
                 CAST(last_check.created_at AS date) AS last_check_date, last_check.status_code
          FROM urls
          LEFT JOIN LATERAL (
