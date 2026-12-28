@@ -1,15 +1,17 @@
 <?php
 
+use function App\escape;
+use function App\shorten;
+
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
 /** @var array{id: int, name: string, created_at: string} $url */
 /** @var list<array{
  *     id: int, status_code: ?int, h1: ?string, title: ?string, description: ?string, created_date: string
  * }> $checks
  */
-$name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 ?>
-<h1 class="mb-3 text-4xl break-all">Сайт: <?= $name ?></h1>
+<h1 class="mb-3 text-4xl break-all">Сайт: <?= escape($url['name']) ?></h1>
 <table data-test="url" class="w-full border-collapse text-left [&_td]:border [&_td]:border-zinc-300 [&_td]:p-2
                              [&_th]:border [&_th]:border-zinc-300 [&_th]:p-2 [&_th]:font-normal">
     <tbody>
@@ -19,7 +21,7 @@ $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         </tr>
         <tr class="bg-zinc-100">
             <th scope="row">Имя</th>
-            <td class="break-all"><?= $name ?></td>
+            <td class="break-all"><?= escape($url['name']) ?></td>
         </tr>
         <tr>
             <th scope="row">Дата создания</th>
@@ -50,16 +52,9 @@ $name = htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             <tr>
                 <td><?= $check['id'] ?></td>
                 <td><?= $check['status_code'] ?? '' ?></td>
-                <?php foreach (['h1', 'title', 'description'] as $field) : ?>
-                    <?php
-                    $value = $check[$field] ?? '';
-                    $suffix = '....';
-                    if (mb_strlen($value, 'UTF-8') > 200) {
-                        $value = mb_substr($value, 0, 200 - strlen($suffix), 'UTF-8') . $suffix;
-                    }
-                    ?>
-                    <td class="break-all"><?= htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                <?php endforeach; ?>
+                <td class="break-all"><?= escape(shorten($check['h1'])) ?></td>
+                <td class="break-all"><?= escape(shorten($check['title'])) ?></td>
+                <td class="break-all"><?= escape(shorten($check['description'])) ?></td>
                 <td><?= $check['created_date'] ?></td>
             </tr>
         <?php endforeach; ?>

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use function App\escape;
+
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
 ?>
 <section class="mx-auto max-w-[55rem] rounded-lg border border-zinc-200 bg-zinc-100 p-6 sm:p-12">
@@ -9,14 +11,14 @@ declare(strict_types=1);
     <p class="mb-4 text-xl">Бесплатно проверяйте сайты на SEO пригодность</p>
     <?php if (isset($error)) : ?>
         <p id="url-error" role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-red-900">
-            <?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+            <?= escape($error) ?>
         </p>
     <?php endif; ?>
     <form action="<?= $routes->urlFor('urls.store') ?>" method="post"
           class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-10">
         <label for="url" class="sr-only">URL сайта</label>
         <input id="url" name="url" type="text" inputmode="url" placeholder="https://www.example.com"
-               value="<?= htmlspecialchars($url ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+               value="<?= escape($url ?? '') ?>"
                <?php if (isset($error)) : ?>
                    aria-invalid="true" aria-describedby="url-error"
                <?php endif; ?>

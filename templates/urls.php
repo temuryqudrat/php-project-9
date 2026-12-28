@@ -1,7 +1,10 @@
 <?php
 
+use function App\escape;
+
 /** @var \Slim\Interfaces\RouteParserInterface $routes */
-/** @var list<array{id: int, name: string, last_check_date: ?string, status_code: ?int}> $urls */
+/** @var list<array{id: int, name: string}> $urls */
+/** @var array<int, array{last_check_date: string, status_code: ?int}> $latestChecks */
 
 ?>
 <h1 class="mb-3 text-4xl">Сайты</h1>
@@ -23,11 +26,11 @@
                     <td class="break-all">
                         <a class="text-blue-600 underline"
                            href="<?= $routes->urlFor('urls.show', ['id' => $url['id']]) ?>">
-                            <?= htmlspecialchars($url['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                            <?= escape($url['name']) ?>
                         </a>
                     </td>
-                    <td><?= $url['last_check_date'] ?? '' ?></td>
-                    <td><?= $url['status_code'] ?? '' ?></td>
+                    <td><?= $latestChecks[$url['id']]['last_check_date'] ?? '' ?></td>
+                    <td><?= $latestChecks[$url['id']]['status_code'] ?? '' ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
