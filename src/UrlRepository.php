@@ -43,6 +43,7 @@ final class UrlRepository
 
     public function findLatestChecks(): array
     {
+        // PDO::FETCH_UNIQUE uses the first selected column (url_id) as the array key.
         return $this->database->connection()->query(
             'SELECT DISTINCT ON (url_id) url_id, CAST(created_at AS date) AS last_check_date, status_code
              FROM url_checks ORDER BY url_id, created_at DESC, id DESC'

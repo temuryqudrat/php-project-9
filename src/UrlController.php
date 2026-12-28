@@ -36,9 +36,11 @@ final class UrlController
     public function store(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         $submittedUrl = $request->getParsedBody()['url'] ?? '';
-        $url = is_string($submittedUrl) ? trim($submittedUrl) : '';
+        $trimmedUrl = is_string($submittedUrl) ? trim($submittedUrl) : '';
 
-        $validator = new Validator(['url' => is_string($submittedUrl) ? strtolower($url) : $submittedUrl]);
+        // Valitron's URL rule looks for lowercase scheme prefixes.
+        $urlForValidation = is_string($submittedUrl) ? strtolower($trimmedUrl) : $submittedUrl;
+        $validator = new Validator(['url' => $urlForValidation]);
         $validator->setPrependLabels(false);
         $validator->stopOnFirstFail();
         $validator->rule(static fn ($field, $value): bool => is_string($value), 'url')->message('Некорректный URL');
@@ -49,12 +51,12 @@ final class UrlController
 
         if (!$validator->validate()) {
             return $this->view->render($response->withStatus(422), 'home.php', [
-                'url' => $url,
+                'url' => $trimmedUrl,
                 'error' => $validator->errors('url')[0],
             ]);
         }
 
-        $parts = parse_url($url);
+        $parts = parse_url($trimmedUrl);
         $name = strtolower($parts['scheme'] . '://' . $parts['host']);
         if (isset($parts['port'])) {
             $name .= ':' . $parts['port'];
