@@ -17,6 +17,8 @@ use Valitron\Validator;
 
 final class UrlController
 {
+    private const CHECK_FAILED_MESSAGE = 'Произошла ошибка при проверке, не удалось подключиться';
+
     public function __construct(
         private UrlRepository $urls,
         private PageAnalyzer $analyzer,
@@ -91,13 +93,13 @@ final class UrlController
         try {
             $check = $this->analyzer->analyze($url['name']);
         } catch (ConnectException) {
-            $this->flash->addMessage('error', 'Произошла ошибка при проверке, не удалось подключиться');
+            $this->flash->addMessage('error', self::CHECK_FAILED_MESSAGE);
             return $redirect;
         } catch (RequestException $exception) {
             $status = $exception->getResponse()?->getStatusCode();
             $message = $status === null
-                ? 'Произошла ошибка при проверке, не удалось получить ответ'
-                : "Произошла ошибка при проверке. Сайт вернул HTTP $status";
+                ? self::CHECK_FAILED_MESSAGE
+                : self::CHECK_FAILED_MESSAGE . ". Сайт вернул HTTP $status";
             $this->flash->addMessage('error', $message);
             return $redirect;
         } catch (TransferException) {
